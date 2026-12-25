@@ -483,3 +483,15 @@ pub fn set_tray_lang(ru: bool) {
 pub fn remove_tray() {
     tray(host_hwnd(), false);
 }
+
+/// Without DirectComposition sibling views paint over each other unless each one is clipped.
+pub fn clip_siblings(parent: isize) {
+    unsafe {
+        let mut child = GetWindow(HWND(parent as *mut _), GW_CHILD);
+        while let Ok(h) = child {
+            let style = GetWindowLongPtrW(h, GWL_STYLE);
+            SetWindowLongPtrW(h, GWL_STYLE, style | WS_CLIPSIBLINGS.0 as isize);
+            child = GetWindow(h, GW_HWNDNEXT);
+        }
+    }
+}

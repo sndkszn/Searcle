@@ -104,7 +104,7 @@ fn remember(list: &mut Vec<Entry>, kind: &str, q: &str, engine: &str, thumb: Str
 
 fn public_settings(s: &Settings, active: Option<usize>) -> Value {
     json!({
-        "ui_lang": s.ui_lang, "theme": s.theme, "hotkey": s.hotkey, "engine": s.engine, "target": s.target,
+        "ui_lang": s.ui_lang, "theme": s.theme, "hotkey": s.hotkey, "engine": s.engine, "target": s.target, "source": s.source, "cursor_fix": s.cursor_fix,
         "model": s.model, "urban": s.urban, "draw_cursor": s.draw_cursor, "auto_image": s.auto_image, "has_key": !s.key_enc.is_empty(),
         "autostart": win::autostart(),
         "active_hotkey": active.map(|i| HOTKEYS[i]),
@@ -127,12 +127,11 @@ const UPLOAD_GOOGLE: &str = include_str!("../ui/upload_google.js");
 const UPLOAD_YANDEX: &str = include_str!("../ui/upload_yandex.js");
 
 /// The image is sent from the search engine's own page: it rejects requests from other origins (403).
-/// Custom arguments replace wry's defaults, so the first two repeat them.
-/// Without QUIC pages use plain TCP: UDP uploads hang in some VPN tunnels.
-/// Without DirectComposition the GPU does not put pages on a separate overlay plane:
-/// with some drivers the cursor stays jerky after such a plane until the driver is restarted.
+/// Custom arguments replace wry's defaults, so the first repeats them.
 const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection \
---autoplay-policy=no-user-gesture-required --disable-direct-composition --disable-quic";
+--autoplay-policy=no-user-gesture-required";
+/// Optional cursor fix: no DirectComposition, so the GPU keeps pages off a separate overlay plane.
+const CURSOR_FIX_ARG: &str = " --disable-direct-composition";
 
 fn upload_start(yandex: bool) -> String {
     if yandex {
@@ -194,8 +193,11 @@ pub fn run() {
     };
 
     let (f2, p2) = (frame.clone(), proxy.clone());
+    // Both views share one WebView2 environment, so the arguments are fixed until restart.
+    let cursor_fix = settings.cursor_fix;
+    let browser_args = format!("{BROWSER_ARGS}{}", if cursor_fix { CURSOR_FIX_ARG } else { "" });
     let ui = WebViewBuilder::new_with_web_context(&mut ctx)
-        .with_additional_browser_args(BROWSER_ARGS)
+        .with_additional_browser_args(&browser_args)
         .with_bounds(full(window.inner_size()))
         .with_custom_protocol("app".into(), move |_, req| match req.uri().path() {
             "/" => respond("text/html; charset=utf-8", UI.as_bytes().to_vec()),
@@ -243,8 +245,6 @@ pub fn run() {
     let mut upload_seq: u64 = 0;
     let mut browser_wanted = false;
     let mut slot: Option<Rect> = None;
-    // The upload page is already open: Some(true) is Yandex, Some(false) is Google.
-    let mut warm: Option<bool> = None;
     let mut history = load_history();
     // Words to add to the image once it has loaded.
     let mut refine: Option<String> = None;
@@ -273,7 +273,6 @@ pub fn run() {
                     let _ = b.set_visible(false);
                     let _ = b.load_url("about:blank");
                 }
-                warm = None;
                 let _ = ui.evaluate_script("window.app&&app.reset()");
                 // While the overlay is closed, the pages draw nothing and release memory.
                 let _ = ui.set_visible(false);
@@ -315,10 +314,6 @@ pub fn run() {
                             let _ = b.set_memory_usage_level(MemoryUsageLevel::Normal);
                         }
                         seq += 1;
-                        // Open the upload page in advance, while the user is still circling.
-                        if let Some(b) = &browser {
-                            let _ = b.load_url(&upload_start(settings.engine == "yandex"));
-                        }
                         window.set_outer_position(PhysicalPosition::new(shot.x, shot.y));
                         window.set_inner_size(PhysicalSize::new(shot.w, shot.h - 1));
                         let _ = ui.set_bounds(full(PhysicalSize::new(shot.w, shot.h)));
@@ -369,7 +364,7 @@ pub fn run() {
                     let p5 = proxy.clone();
                     let p6 = proxy.clone();
                     browser = WebViewBuilder::new_with_web_context(&mut ctx)
-        .with_additional_browser_args(BROWSER_ARGS)
+        .with_additional_browser_args(&browser_args)
                         .with_bounds($bounds)
                         .with_visible(false)
                         .with_on_page_load_handler(move |event, url| {
@@ -404,6 +399,9 @@ pub fn run() {
                         })
                         .build_as_child(&window)
                         .ok();
+                    if cursor_fix {
+                        win::clip_siblings(window.hwnd());
+                    }
                 }
             }};
         }
@@ -419,7 +417,6 @@ pub fn run() {
                     if let Some(u) = $url {
                         let u: String = u;
                         let _ = b.load_url(&u);
-                        warm = None;
                     }
                     browser_wanted = true;
                     let _ = b.set_visible(true);
@@ -466,9 +463,6 @@ pub fn run() {
                     if let (Some((yandex, png)), Some(b)) = (job, &browser) {
                         let script = if yandex { UPLOAD_YANDEX } else { UPLOAD_GOOGLE };
                         let _ = b.evaluate_script(&script.replace("__PNG__", &png));
-                        warm = None;
-                    } else {
-                        warm = Some(url.contains("yandex"));
                     }
                 } else if uploading && url.starts_with("https://") && !url.contains("/v3/upload") {
                     // The /v3/upload address stays only on the rejection page, so it is not shown.
@@ -481,7 +475,7 @@ pub fn run() {
                             // Let the page finish drawing the image before showing it.
                             let (n, p) = (upload_seq, proxy.clone());
                             std::thread::spawn(move || {
-                                std::thread::sleep(Duration::from_millis(300));
+                                std::thread::sleep(Duration::from_millis(450));
                                 let _ = p.send_event(Msg::Reveal(n));
                             });
                         }
@@ -574,6 +568,7 @@ pub fn run() {
                         let job = net::Job {
                             text,
                             context: m["context"].as_str().unwrap_or("").chars().take(1500).collect(),
+                            source: settings.source.clone(),
                             target: m["target"].as_str().unwrap_or("auto").into(),
                             ui: settings.ui_lang.clone(),
                             key: if settings.key_enc.is_empty() { String::new() } else { win::unprotect(&settings.key_enc) },
@@ -603,13 +598,34 @@ pub fn run() {
                         let target = m["target"].as_str().unwrap_or("ru").to_string();
                         let key = if settings.key_enc.is_empty() { String::new() } else { win::unprotect(&settings.key_enc) };
                         let model = settings.model.clone();
+                        let source = settings.source.clone();
                         let p = proxy.clone();
                         std::thread::spawn(move || {
-                            let out = match net::translate_blocks(&items, &target, &key, &model) {
-                                Ok(v) => json!({"id": id, "items": v}),
+                            let out = match net::translate_blocks(&items, &source, &target, &key, &model) {
+                                Ok(b) => json!({"id": id, "items": b.items, "engine": b.engine, "warning": b.warning}),
                                 Err(e) => json!({"id": id, "error": e}),
                             };
                             js(&p, "blocksDone", out);
+                        });
+                    }
+                    "testKey" => {
+                        let typed = m["key"].as_str().unwrap_or("").trim().to_string();
+                        let key = if !typed.is_empty() {
+                            typed
+                        } else if settings.key_enc.is_empty() {
+                            String::new()
+                        } else {
+                            win::unprotect(&settings.key_enc)
+                        };
+                        let model = m["model"].as_str().unwrap_or("").trim().to_string();
+                        let p = proxy.clone();
+                        std::thread::spawn(move || {
+                            let items = ["no cap, this is fire".to_string()];
+                            let out = match net::translate_blocks(&items, "en", "ru", &key, &model) {
+                                Ok(b) => json!({"sample": b.items[0], "engine": b.engine, "warning": b.warning, "key": !key.is_empty()}),
+                                Err(e) => json!({"error": e}),
+                            };
+                            js(&p, "keyTested", out);
                         });
                     }
                     "search" => {
@@ -652,20 +668,13 @@ pub fn run() {
                                 let id = remember(&mut history, "image", "", &engine, thumb);
                                 let _ = std::fs::write(image_path(id), bytes);
                                 let yandex = engine == "yandex";
-                                // The page is already open: send right away, without an extra load.
-                                let ready = warm == Some(yandex) && browser.is_some();
                                 if let Ok(mut f) = frame.lock() {
-                                    f.upload = (!ready).then_some(yandex);
-                                    f.image = png.clone();
+                                    f.image = png;
+                                    f.upload = Some(yandex);
                                 }
                                 refine = None;
                                 start_upload!();
-                                show_browser!((!ready).then(|| upload_start(yandex)), r);
-                                if let (true, Some(b)) = (ready, &browser) {
-                                    let script = if yandex { UPLOAD_YANDEX } else { UPLOAD_GOOGLE };
-                                    let _ = b.evaluate_script(&script.replace("__PNG__", &png));
-                                    warm = None;
-                                }
+                                show_browser!(Some(upload_start(yandex)), r);
                             }
                         }
                     }
@@ -728,6 +737,8 @@ pub fn run() {
                         settings.hotkey = get("hotkey", &settings.hotkey);
                         settings.engine = get("engine", &settings.engine);
                         settings.target = get("target", &settings.target);
+                        settings.source = get("source", &settings.source);
+                        settings.cursor_fix = v["cursor_fix"].as_bool().unwrap_or(settings.cursor_fix);
                         settings.model = get("model", &settings.model).trim().to_string();
                         settings.urban = v["urban"].as_bool().unwrap_or(settings.urban);
                         settings.draw_cursor = v["draw_cursor"].as_bool().unwrap_or(settings.draw_cursor);

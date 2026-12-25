@@ -197,7 +197,7 @@ button:active{transform:scale(.93);transition-duration:.08s}
 
   <section class="view" id="v-tr"><div class="scroll">
     <textarea id="src" spellcheck="false"></textarea>
-    <div class="row"><select id="target"></select><button id="retr" class="alt" data-i="translate"></button></div>
+    <div class="row"><select id="source"></select><select id="target"></select><button id="retr" class="alt" data-i="translate"></button></div>
     <div id="result" class="card"></div>
     <div class="row"><button id="copyRes" data-i="copy"></button><span id="engineName" class="muted"></span></div>
     <div id="warn" class="warn"></div>
@@ -222,12 +222,17 @@ button:active{transform:scale(.93);transition-duration:.08s}
     <div class="f"><div data-i="theme" style="margin-bottom:6px"></div><div id="themes"></div></div>
     <label class="f"><span data-i="uiLang"></span><select id="sLang"><option value="ru">Русский</option><option value="en">English</option></select></label>
     <label class="f"><span data-i="hotkey"></span><select id="sHot"><option value="alt+space">Alt + Space</option><option value="shift+space">Shift + Space</option><option value="ctrl+shift+space">Ctrl + Shift + Space</option></select><span id="hotWarn" class="warn"></span></label>
+    <label class="f"><span data-i="fromLang"></span><select id="sSource"></select></label>
+    <label class="f"><span data-i="toLang"></span><select id="sTarget"></select></label>
     <label class="f"><span data-i="key"></span><input type="password" id="sKey" autocomplete="off"><span class="muted" data-i="keyHelp"></span></label>
     <label class="c" id="rmRow"><input type="checkbox" id="sRemove"><span data-i="removeKey"></span></label>
     <label class="f"><span data-i="model"></span><input type="text" id="sModel" placeholder="gemini-3.5-flash-lite"></label>
+    <button id="testKey" class="alt" data-i="testKey" style="align-self:flex-start"></button>
+    <div id="testOut" class="muted"></div>
     <label class="c"><input type="checkbox" id="sUrban"><span data-i="urban"></span></label>
     <label class="c"><input type="checkbox" id="sImage"><span data-i="autoImage"></span></label>
     <label class="c"><input type="checkbox" id="sCursor"><span data-i="ownCursor"></span></label>
+    <label class="c"><input type="checkbox" id="sFix"><span data-i="cursorFix"></span></label>
     <label class="c"><input type="checkbox" id="sAuto"><span data-i="autostart"></span></label>
     <button id="save" class="main" data-i="save" style="align-self:flex-start"></button>
     <div class="muted" data-i="privacy"></div>
@@ -242,16 +247,16 @@ button:active{transform:scale(.93);transition-duration:.08s}
 <script>
 "use strict";
 const T={
-ru:{theme:"Тема",history:"История",clearAll:"Очистить всё",noHistory:"Здесь появятся ваши поиски",byPhoto:"Поиск по фото",addToImage:"Дополнить запрос к картинке…",askText:"Искать в интернете…",dropImage:"Убрать картинку, искать только текст",autoImage:"Сразу искать по картинке после обводки",ownCursor:"Свой курсор программы (если твой зависает)",lensNo:"Google отклонил картинку — ищу через Яндекс",photo:"По фото",original:"Оригинал",more:"Перевод с пояснениями",hint:"Обведи что угодно или кликни по слову · Esc — закрыть",full:"Весь экран",search:"Поиск",searchText:"По тексту",translate:"Перевод",translation:"Перевод",settings:"Настройки",copy:"Копировать",copied:"Скопировано",
+ru:{fromLang:"Переводить с",toLang:"Переводить на",detect:"Определять язык",testKey:"Проверить перевод",testing:"Проверяю…",noKey:"Ключ не задан — работает Google Переводчик",cursorFix:"Исправление курсора (после перезапуска; если пропадает панель поиска — выключить)",nothing:"Перевод совпал с оригиналом: проверьте языки «с» и «на»",history:"История",clearAll:"Очистить всё",noHistory:"Здесь появятся ваши поиски",byPhoto:"Поиск по фото",addToImage:"Дополнить запрос к картинке…",askText:"Искать в интернете…",dropImage:"Убрать картинку, искать только текст",autoImage:"Сразу искать по картинке после обводки",ownCursor:"Свой курсор программы (если твой зависает)",lensNo:"Google отклонил картинку — ищу через Яндекс",photo:"По фото",original:"Оригинал",more:"Перевод с пояснениями",hint:"Обведи что угодно или кликни по слову · Esc — закрыть",full:"Весь экран",search:"Поиск",searchText:"По тексту",translate:"Перевод",translation:"Перевод",settings:"Настройки",copy:"Копировать",copied:"Скопировано",
 uiLang:"Язык программы",hotkey:"Горячая клавиша",key:"Ключ Gemini API (бесплатный, для сленга)",keyHelp:"Получить: aistudio.google.com/apikey. Без ключа работает Google Переводчик.",keySaved:"Ключ сохранён — оставьте пустым, чтобы не менять",removeKey:"Удалить сохранённый ключ",model:"Модель (пусто — автоматически)",urban:"Показывать сленг из Urban Dictionary",autostart:"Запускать вместе с Windows",save:"Сохранить",saved:"Сохранено",
 privacy:"Распознавание текста происходит на компьютере. В интернет уходит то, что вы переводите или ищете, включая обведённую картинку (сразу после обводки, это можно выключить). История хранится на этом компьютере. Ключ хранится зашифрованным. На бесплатном тарифе Google может использовать запросы для обучения.",
-auto:"Авто (русский ⇄ английский)",noText:"Текст не найден. «Поиск» найдёт по картинке.",noRu:"В Windows нет русского распознавания: Параметры → Язык → Русский → Оптическое распознавание символов.",
+auto:"Авто (на русский, русский — на английский)",noText:"Текст не найден. «Поиск» найдёт по картинке.",noRu:"В Windows нет русского распознавания: Параметры → Язык → Русский → Оптическое распознавание символов.",
 slang:"Сленг (Urban Dictionary)",notes:"Пояснения",fallback:"Gemini недоступен, использован Google Переводчик: ",empty:"Выделите слова или введите текст",hotBusy:"Сочетание занято другой программой. Сейчас работает: ",hotNone:"Все сочетания заняты. Запускайте через значок в трее.",
 e_net:"Нет соединения с интернетом",e_quota:"Лимит запросов исчерпан, попробуйте позже",e_bad_key:"Неверный ключ Gemini",e_forbidden:"Gemini отклонил запрос (регион или права ключа)",e_service:"Сервис временно недоступен",e_bad_answer:"Непонятный ответ сервиса",e_need_key:"Чтобы переводить прямо с картинки, добавьте ключ Gemini в настройках",e_no_ocr:"Не установлены языки распознавания текста Windows",e_ocr_failed:"Не удалось распознать текст",e_no_text:"Область слишком маленькая"},
-en:{theme:"Theme",history:"History",clearAll:"Clear all",noHistory:"Your searches will appear here",byPhoto:"Image search",addToImage:"Add to your image search…",askText:"Search the web…",dropImage:"Remove the image, search text only",autoImage:"Search by image right after circling",ownCursor:"App-drawn cursor (if yours freezes)",lensNo:"Google rejected the image, searching with Yandex",photo:"By image",original:"Original",more:"Translation with notes",hint:"Circle anything or click a word · Esc to close",full:"Full screen",search:"Search",searchText:"Text",translate:"Translate",translation:"Translation",settings:"Settings",copy:"Copy",copied:"Copied",
+en:{fromLang:"Translate from",toLang:"Translate to",detect:"Detect language",testKey:"Test translation",testing:"Testing…",noKey:"No key set: Google Translate is used",cursorFix:"Cursor fix (after restart; turn off if the search panel goes blank)",nothing:"The translation equals the original: check the “from” and “to” languages",history:"History",clearAll:"Clear all",noHistory:"Your searches will appear here",byPhoto:"Image search",addToImage:"Add to your image search…",askText:"Search the web…",dropImage:"Remove the image, search text only",autoImage:"Search by image right after circling",ownCursor:"App-drawn cursor (if yours freezes)",lensNo:"Google rejected the image, searching with Yandex",photo:"By image",original:"Original",more:"Translation with notes",hint:"Circle anything or click a word · Esc to close",full:"Full screen",search:"Search",searchText:"Text",translate:"Translate",translation:"Translation",settings:"Settings",copy:"Copy",copied:"Copied",
 uiLang:"Language",hotkey:"Hotkey",key:"Gemini API key (free, best for slang)",keyHelp:"Get one at aistudio.google.com/apikey. Without a key Google Translate is used.",keySaved:"Key saved — leave empty to keep it",removeKey:"Remove the saved key",model:"Model (empty = automatic)",urban:"Show slang from Urban Dictionary",autostart:"Start with Windows",save:"Save",saved:"Saved",
 privacy:"Text recognition runs on your PC. What you translate or search is sent online, including the circled image (right after circling; you can turn that off). History is stored on this PC. The key is stored encrypted. On the free tier Google may use requests for training.",
-auto:"Auto (Russian ⇄ English)",noText:"No text found. “Search” will search by image.",noRu:"Russian OCR is missing: Settings → Language → Russian → Optical character recognition.",
+auto:"Auto (to Russian, Russian to English)",noText:"No text found. “Search” will search by image.",noRu:"Russian OCR is missing: Settings → Language → Russian → Optical character recognition.",
 slang:"Slang (Urban Dictionary)",notes:"Notes",fallback:"Gemini unavailable, used Google Translate: ",empty:"Select words or type some text",hotBusy:"That shortcut is taken by another app. Active now: ",hotNone:"All shortcuts are taken. Use the tray icon.",
 e_net:"No internet connection",e_quota:"Rate limit reached, try again later",e_bad_key:"Invalid Gemini key",e_forbidden:"Gemini rejected the request (region or key permissions)",e_service:"Service temporarily unavailable",e_bad_answer:"Unexpected response from the service",e_need_key:"Add a Gemini key in Settings to translate straight from an image",e_no_ocr:"Windows OCR languages are not installed",e_ocr_failed:"Text recognition failed",e_no_text:"The area is too small"}};
 
@@ -265,18 +270,21 @@ function close(){
   document.body.classList.add("closing");post({t:"browserHide"});
   closing=setTimeout(()=>{closing=0;post({t:"close"})},170);
 }
-let S={theme:"black",auto_image:true,ui_lang:"ru",engine:"google",target:"auto"}, img=null, path=[], region=null, words=[], sel=new Set(),
+let S={theme:"black",auto_image:true,ui_lang:"ru",engine:"google",target:"auto",source:"auto"}, img=null, path=[], region=null, words=[], sel=new Set(),
     mode="idle", photo=false, imgMode=false, ahead=null, reqBl=0, blocks=null, blWait=false, anchor=-1, reqOcr=0, reqTr=0, tab=null, t0=0, raf=0, hotIssue="", wantSettings=false, lastSeq=0, moveTimer=0, pendingOcr=false;
 const tr=k=>T[S.ui_lang==="en"?"en":"ru"][k]||k;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
 function toast(text,ms=2600){const t=$("#toast");t.textContent=text;t.classList.add("show");clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("show"),ms)}
+const LANGS=[["ru","Русский"],["en","English"],["uk","Українська"],["be","Беларуская"],["kk","Қазақша"],["de","Deutsch"],["fr","Français"],["es","Español"],["it","Italiano"],["pt","Português"],["pl","Polski"],["tr","Türkçe"],["ar","العربية"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"]];
 function localize(){
   document.documentElement.lang=S.ui_lang;
   document.querySelectorAll("[data-i]").forEach(e=>e.textContent=tr(e.dataset.i));
-  const tg=$("#target"); tg.textContent="";
-  for(const [v,n] of [["auto",tr("auto")],["ru","Русский"],["en","English"],["uk","Українська"],["de","Deutsch"],["fr","Français"],["es","Español"],["tr","Türkçe"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"]]){const o=el("option",null,n);o.value=v;tg.append(o)}
-  tg.value=S.target;
+  for(const [id,auto,value] of [["#target","auto",S.target],["#sTarget","auto",S.target],["#source","detect",S.source],["#sSource","detect",S.source]]){
+    const sl=$(id);sl.textContent="";
+    for(const [v,n] of [["auto",tr(auto)],...LANGS]){const o=el("option",null,n);o.value=v;sl.append(o)}
+    sl.value=value||"auto";
+  }
   $("#chip").title=tr("dropImage");setMode(imgMode);
   $("#bMore").title=tr("more");
   paintThemes();
@@ -599,10 +607,11 @@ function inlineTranslate(){
   if(!words.length){toast(tr("noText"));return}
   let list=makeBlocks().filter(b=>/\p{L}{2}|^[IaЯя]$/u.test(b.text)),target=$("#target").value;
   if(target==="auto"){
-    target=S.ui_lang==="en"?"en":"ru";
-    let foreign=list.filter(b=>target==="ru"?!isRu(b.text):/[а-яё]{2}|^[а-яё]$/i.test(b.text));
-    if(!foreign.length){target=target==="ru"?"en":"ru";foreign=list}
-    list=foreign;
+    /* mostly Russian text goes to English, anything else to Russian */
+    const all=list.map(b=>b.text).join(" "),cyr=(all.match(/[а-яё]/gi)||[]).length,letters=(all.match(/\p{L}/gu)||[]).length;
+    target=cyr>letters/2?"en":"ru";
+    const foreign=list.filter(b=>target==="ru"?!isRu(b.text):/[а-яё]{2}|^[а-яё]$/i.test(b.text));
+    if(foreign.length)list=foreign;
   }
   if(!list.length){toast(tr("empty"));return}
   closePanel();blocks=list;
@@ -644,14 +653,14 @@ function copy(text){if(text){post({t:"copy",text});toast(tr("copied"),1400)}}
 
 function openSettings(){
   openTab("st");
-  $("#sLang").value=S.ui_lang;$("#sHot").value=S.hotkey;$("#sModel").value=S.model||"";$("#sUrban").checked=!!S.urban;$("#sAuto").checked=!!S.autostart;$("#sCursor").checked=!!S.draw_cursor;$("#sImage").checked=!!S.auto_image;
+  $("#sLang").value=S.ui_lang;$("#sHot").value=S.hotkey;$("#sModel").value=S.model||"";$("#sUrban").checked=!!S.urban;$("#sAuto").checked=!!S.autostart;$("#sCursor").checked=!!S.draw_cursor;$("#sImage").checked=!!S.auto_image;$("#sFix").checked=!!S.cursor_fix;$("#sSource").value=S.source||"auto";$("#sTarget").value=S.target||"auto";$("#testOut").textContent="";
   $("#sKey").value="";$("#sRemove").checked=false;$("#rmRow").style.display=S.has_key?"flex":"none";
 }
 $("#save").onclick=()=>{
   const key=$("#sKey").value.trim(),remove=$("#sRemove").checked;
-  Object.assign(S,{ui_lang:$("#sLang").value,hotkey:$("#sHot").value,model:$("#sModel").value.trim(),urban:$("#sUrban").checked,autostart:$("#sAuto").checked,draw_cursor:$("#sCursor").checked,auto_image:$("#sImage").checked});
+  Object.assign(S,{ui_lang:$("#sLang").value,hotkey:$("#sHot").value,model:$("#sModel").value.trim(),urban:$("#sUrban").checked,autostart:$("#sAuto").checked,draw_cursor:$("#sCursor").checked,auto_image:$("#sImage").checked,cursor_fix:$("#sFix").checked,source:$("#sSource").value,target:$("#sTarget").value});
   S.has_key=key?true:remove?false:S.has_key;hotIssue="";
-  post({t:"save",settings:{ui_lang:S.ui_lang,hotkey:S.hotkey,model:S.model,urban:S.urban,autostart:S.autostart,draw_cursor:S.draw_cursor,auto_image:S.auto_image,key,remove_key:remove&&!key}});
+  post({t:"save",settings:{ui_lang:S.ui_lang,hotkey:S.hotkey,model:S.model,urban:S.urban,autostart:S.autostart,draw_cursor:S.draw_cursor,auto_image:S.auto_image,cursor_fix:S.cursor_fix,source:S.source,target:S.target,key,remove_key:remove&&!key}});
   applyCursor();localize();openSettings();toast(tr("saved"),1400);
 };
 $("#bSearch").onclick=()=>{photo=!selected();doSearch()};
@@ -664,6 +673,8 @@ $("#bCopy").onclick=()=>copy(blocks&&$("#inline").children.length?[...$("#inline
 $("#retr").onclick=()=>doTranslate(true);
 $("#copyRes").onclick=()=>copy($("#result").textContent);
 $("#gear").onclick=openSettings;
+$("#testKey").onclick=()=>{$("#testOut").textContent=tr("testing");post({t:"testKey",key:$("#sKey").value.trim(),model:$("#sModel").value.trim()})};
+$("#source").onchange=()=>{S.source=$("#source").value;$("#sSource").value=S.source;post({t:"save",settings:{source:S.source}});doTranslate(true)};
 $("#x").onclick=close;
 $("#pClose").onclick=closePanel;
 $("#back").onclick=()=>post({t:"back"});
@@ -671,7 +682,7 @@ $("#full").onclick=()=>{setRegion({x:2,y:2,w:innerWidth-4,h:innerHeight-4});regi
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{
   if(b.dataset.tab==="st")openSettings();else if(b.dataset.tab==="hi")showHistory();else showSearch();
 });
-$("#target").onchange=()=>{S.target=$("#target").value;post({t:"save",settings:{target:S.target}});doTranslate(true)};
+$("#target").onchange=()=>{S.target=$("#target").value;$("#sTarget").value=S.target;post({t:"save",settings:{target:S.target}});doTranslate(true)};
 $("#engine").onchange=()=>{S.engine=$("#engine").value;post({t:"save",settings:{engine:S.engine}});if(imgMode&&region){photo=true;doSearch()}else if($("#q").value){photo=false;doSearch($("#q").value)}};
 $("#q").onkeydown=e=>{if(e.key==="Enter")submitQuery()};
 $("#src").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();doTranslate(true)}};
@@ -732,6 +743,11 @@ window.app={
     $("#busy").style.display="none";
     if(o.error){clearInline();toast(tr("e_"+o.error),5000);return}
     paintInline(o.items);
+    if(o.warning)toast(tr("fallback")+tr("e_"+o.warning),5000);
+    else if(o.items.every((t,i)=>t.trim()===blocks[i].text.trim()))toast(tr("nothing"),5000);
+  },
+  keyTested(o){
+    $("#testOut").textContent=o.error?tr("e_"+o.error):(o.warning?tr("fallback")+tr("e_"+o.warning):o.key?o.engine+" ✓":tr("noKey"))+" · "+o.sample;
   },
   translated(o){
     if(o.id!==reqTr)return;
