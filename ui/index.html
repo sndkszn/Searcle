@@ -41,7 +41,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .translated #words{display:none}
 .w{position:absolute;pointer-events:auto;border-radius:3px;cursor:text;animation:pop .25s both;background:rgba(128,128,128,.22)}
 .w:hover{background:rgba(128,128,128,.4)}
-.w.sel{background:rgba(128,128,128,.42);box-shadow:0 0 0 1px #fff,0 0 0 2px #000}
+.w.sel{background:rgba(128,128,128,.34)}
 @keyframes pop{from{opacity:0}}
 #busy{position:fixed;display:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.6);border-top-color:#fff;animation:rot .7s linear infinite;pointer-events:none}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -110,7 +110,7 @@ textarea:focus,input:focus,select:focus{border-color:var(--line)}
 select{appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 19px) 55%,calc(100% - 14px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 .card{border-radius:20px;padding:14px 18px}
 #toast{border-radius:999px}
-.w{border-radius:7px}
+.w{border-radius:5px}
 .tl{border-radius:7px;padding:0 4px}
 #themes button{border-radius:18px;padding:8px 2px}
 input[type=checkbox]{appearance:none;width:36px;height:21px;border-radius:999px;background:var(--line);position:relative;flex:none;transition:background .2s}
@@ -247,13 +247,13 @@ button:active{transform:scale(.93);transition-duration:.08s}
 <script>
 "use strict";
 const T={
-ru:{fromLang:"Переводить с",toLang:"Переводить на",detect:"Определять язык",testKey:"Проверить перевод",testing:"Проверяю…",noKey:"Ключ не задан — работает Google Переводчик",cursorFix:"Исправление курсора (после перезапуска; если пропадает панель поиска — выключить)",nothing:"Перевод совпал с оригиналом: проверьте языки «с» и «на»",history:"История",clearAll:"Очистить всё",noHistory:"Здесь появятся ваши поиски",byPhoto:"Поиск по фото",addToImage:"Дополнить запрос к картинке…",askText:"Искать в интернете…",dropImage:"Убрать картинку, искать только текст",autoImage:"Сразу искать по картинке после обводки",ownCursor:"Свой курсор программы (если твой зависает)",lensNo:"Google отклонил картинку — ищу через Яндекс",photo:"По фото",original:"Оригинал",more:"Перевод с пояснениями",hint:"Обведи что угодно или кликни по слову · Esc — закрыть",full:"Весь экран",search:"Поиск",searchText:"По тексту",translate:"Перевод",translation:"Перевод",settings:"Настройки",copy:"Копировать",copied:"Скопировано",
+ru:{quotaShort:"Лимит Gemini: перевёл Google",fromLang:"Переводить с",toLang:"Переводить на",detect:"Определять язык",testKey:"Проверить перевод",testing:"Проверяю…",noKey:"Ключ не задан — работает Google Переводчик",cursorFix:"Исправление курсора (после перезапуска; если пропадает панель поиска — выключить)",nothing:"Перевод совпал с оригиналом: проверьте языки «с» и «на»",history:"История",clearAll:"Очистить всё",noHistory:"Здесь появятся ваши поиски",byPhoto:"Поиск по фото",addToImage:"Дополнить запрос к картинке…",askText:"Искать в интернете…",dropImage:"Убрать картинку, искать только текст",autoImage:"Сразу искать по картинке после обводки",ownCursor:"Свой курсор программы (если твой зависает)",lensNo:"Google отклонил картинку — ищу через Яндекс",photo:"По фото",original:"Оригинал",more:"Перевод с пояснениями",hint:"Обведи что угодно или кликни по слову · Esc — закрыть",full:"Весь экран",search:"Поиск",searchText:"По тексту",translate:"Перевод",translation:"Перевод",settings:"Настройки",copy:"Копировать",copied:"Скопировано",
 uiLang:"Язык программы",hotkey:"Горячая клавиша",key:"Ключ Gemini API (бесплатный, для сленга)",keyHelp:"Получить: aistudio.google.com/apikey. Без ключа работает Google Переводчик.",keySaved:"Ключ сохранён — оставьте пустым, чтобы не менять",removeKey:"Удалить сохранённый ключ",model:"Модель (пусто — автоматически)",urban:"Показывать сленг из Urban Dictionary",autostart:"Запускать вместе с Windows",save:"Сохранить",saved:"Сохранено",
 privacy:"Распознавание текста происходит на компьютере. В интернет уходит то, что вы переводите или ищете, включая обведённую картинку (сразу после обводки, это можно выключить). История хранится на этом компьютере. Ключ хранится зашифрованным. На бесплатном тарифе Google может использовать запросы для обучения.",
 auto:"Авто (на русский, русский — на английский)",noText:"Текст не найден. «Поиск» найдёт по картинке.",noRu:"В Windows нет русского распознавания: Параметры → Язык → Русский → Оптическое распознавание символов.",
 slang:"Сленг (Urban Dictionary)",notes:"Пояснения",fallback:"Gemini недоступен, использован Google Переводчик: ",empty:"Выделите слова или введите текст",hotBusy:"Сочетание занято другой программой. Сейчас работает: ",hotNone:"Все сочетания заняты. Запускайте через значок в трее.",
 e_net:"Нет соединения с интернетом",e_quota:"Лимит запросов исчерпан, попробуйте позже",e_bad_key:"Неверный ключ Gemini",e_forbidden:"Gemini отклонил запрос (регион или права ключа)",e_service:"Сервис временно недоступен",e_bad_answer:"Непонятный ответ сервиса",e_need_key:"Чтобы переводить прямо с картинки, добавьте ключ Gemini в настройках",e_no_ocr:"Не установлены языки распознавания текста Windows",e_ocr_failed:"Не удалось распознать текст",e_no_text:"Область слишком маленькая"},
-en:{fromLang:"Translate from",toLang:"Translate to",detect:"Detect language",testKey:"Test translation",testing:"Testing…",noKey:"No key set: Google Translate is used",cursorFix:"Cursor fix (after restart; turn off if the search panel goes blank)",nothing:"The translation equals the original: check the “from” and “to” languages",history:"History",clearAll:"Clear all",noHistory:"Your searches will appear here",byPhoto:"Image search",addToImage:"Add to your image search…",askText:"Search the web…",dropImage:"Remove the image, search text only",autoImage:"Search by image right after circling",ownCursor:"App-drawn cursor (if yours freezes)",lensNo:"Google rejected the image, searching with Yandex",photo:"By image",original:"Original",more:"Translation with notes",hint:"Circle anything or click a word · Esc to close",full:"Full screen",search:"Search",searchText:"Text",translate:"Translate",translation:"Translation",settings:"Settings",copy:"Copy",copied:"Copied",
+en:{quotaShort:"Gemini limit: used Google",fromLang:"Translate from",toLang:"Translate to",detect:"Detect language",testKey:"Test translation",testing:"Testing…",noKey:"No key set: Google Translate is used",cursorFix:"Cursor fix (after restart; turn off if the search panel goes blank)",nothing:"The translation equals the original: check the “from” and “to” languages",history:"History",clearAll:"Clear all",noHistory:"Your searches will appear here",byPhoto:"Image search",addToImage:"Add to your image search…",askText:"Search the web…",dropImage:"Remove the image, search text only",autoImage:"Search by image right after circling",ownCursor:"App-drawn cursor (if yours freezes)",lensNo:"Google rejected the image, searching with Yandex",photo:"By image",original:"Original",more:"Translation with notes",hint:"Circle anything or click a word · Esc to close",full:"Full screen",search:"Search",searchText:"Text",translate:"Translate",translation:"Translation",settings:"Settings",copy:"Copy",copied:"Copied",
 uiLang:"Language",hotkey:"Hotkey",key:"Gemini API key (free, best for slang)",keyHelp:"Get one at aistudio.google.com/apikey. Without a key Google Translate is used.",keySaved:"Key saved — leave empty to keep it",removeKey:"Remove the saved key",model:"Model (empty = automatic)",urban:"Show slang from Urban Dictionary",autostart:"Start with Windows",save:"Save",saved:"Saved",
 privacy:"Text recognition runs on your PC. What you translate or search is sent online, including the circled image (right after circling; you can turn that off). History is stored on this PC. The key is stored encrypted. On the free tier Google may use requests for training.",
 auto:"Auto (to Russian, Russian to English)",noText:"No text found. “Search” will search by image.",noRu:"Russian OCR is missing: Settings → Language → Russian → Optical character recognition.",
@@ -275,7 +275,10 @@ let S={theme:"black",auto_image:true,ui_lang:"ru",engine:"google",target:"auto",
 const tr=k=>T[S.ui_lang==="en"?"en":"ru"][k]||k;
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 
-function toast(text,ms=2600){const t=$("#toast");t.textContent=text;t.classList.add("show");clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("show"),ms)}
+function toast(text,ms=2600){const t=$("#toast");t.textContent=text;t.classList.add("show");
+  /* never cover the action bar */
+  t.style.bottom="";const bar=$("#bar").getBoundingClientRect(),h=t.offsetHeight;
+  if(bar.width&&bar.bottom>innerHeight-30-h&&bar.top<innerHeight-30&&getComputedStyle($("#bar")).visibility!=="hidden")t.style.bottom=(innerHeight-bar.top+8)+"px";clearTimeout(t.h);t.h=setTimeout(()=>t.classList.remove("show"),ms)}
 const LANGS=[["ru","Русский"],["en","English"],["uk","Українська"],["be","Беларуская"],["kk","Қазақша"],["de","Deutsch"],["fr","Français"],["es","Español"],["it","Italiano"],["pt","Português"],["pl","Polski"],["tr","Türkçe"],["ar","العربية"],["zh-CN","中文"],["ja","日本語"],["ko","한국어"]];
 function localize(){
   document.documentElement.lang=S.ui_lang;
@@ -365,7 +368,7 @@ function setRegion(r,from){
 function renderWords(){
   const box=$("#words");box.textContent="";const k=scale();
   words.forEach((w,i)=>{const d=el("div","w"+(sel.has(i)?" sel":""));d.dataset.i2=i;
-    Object.assign(d.style,{left:(w.x/k-2)+"px",top:(w.y/k-2)+"px",width:(w.w/k+4)+"px",height:(w.h/k+4)+"px",animationDelay:Math.min(i*9,350)+"ms"});box.append(d)});
+    Object.assign(d.style,{left:(w.x/k-2)+"px",top:(w.y/k-2)+"px",width:(w.w/k+4)+"px",height:(w.h/k+4)+"px",animationDelay:Math.min(i*9,350)+"ms"});if(!/[\p{L}\p{N}]/u.test(w.text))d.style.display="none";box.append(d)});
 }
 function paintSel(){[...$("#words").children].forEach((d,i)=>d.classList.toggle("sel",sel.has(i)))}
 function textOf(ids){
@@ -588,7 +591,7 @@ function makeBlocks(){
   for(const i of ids){
     const w=words[i],x=w.x/k,y=w.y/k,x2=x+w.w/k,y2=y+w.h/k,s=segs.at(-1);
     if(s&&s.line===w.line&&x-s.x2<(y2-y)*1.4){s.text+=" "+w.text;s.x2=Math.max(s.x2,x2);s.y=Math.min(s.y,y);s.y2=Math.max(s.y2,y2);s.n++}
-    else segs.push({line:w.line,text:w.text,x,y,x2,y2,n:1});
+    else if(/[\p{L}\p{N}]/u.test(w.text))segs.push({line:w.line,text:w.text,x,y,x2,y2,n:1});  /* icons never start a line */
   }
   /* wrapped lines of one paragraph are translated together */
   const out=[];
@@ -599,13 +602,14 @@ function makeBlocks(){
   }
   return out;
 }
+const keepAsIs=t=>/^(zip|rar|7z|pdf|exe|msi|dll|png|jpe?g|gif|docx?|xlsx?|pptx?|txt|url)$/i.test(t.trim())||/^\S+\.[a-z0-9]{2,4}$/i.test(t.trim());
 const isRu=t=>(t.match(/[а-яё]/gi)||[]).length>(t.match(/[a-z]/gi)||[]).length;
 function inlineTranslate(){
   if(blocks||blWait){clearInline();return}
   if(!region)return;
   if(pendingOcr){blWait=true;return}
   if(!words.length){toast(tr("noText"));return}
-  let list=makeBlocks().filter(b=>/\p{L}{2}|^[IaЯя]$/u.test(b.text)),target=$("#target").value;
+  let list=makeBlocks().filter(b=>/\p{L}{2}|^[IaЯя]$/u.test(b.text)&&!keepAsIs(b.text)),target=$("#target").value;
   if(target==="auto"){
     /* mostly Russian text goes to English, anything else to Russian */
     const all=list.map(b=>b.text).join(" "),cyr=(all.match(/[а-яё]/gi)||[]).length,letters=(all.match(/\p{L}/gu)||[]).length;
@@ -647,7 +651,21 @@ function paintInline(items){
       while(size>min&&e.offsetWidth>w+1)e.style.fontSize=(size-=.5)+"px";
     }
   });
+  evenSizes([...box.children]);
   document.body.classList.add("translated");
+}
+/* lines that had about the same height on screen get the same font size */
+function evenSizes(els){
+  const groups=[];
+  blocks.map((b,i)=>({h:b.h,e:els[i]})).sort((a,b)=>a.h-b.h).forEach(x=>{
+    const g=groups.at(-1);
+    if(g&&x.h<=g[0].h*1.35)g.push(x);else groups.push([x]);
+  });
+  for(const g of groups){
+    const sizes=g.map(x=>parseFloat(x.e.style.fontSize)).sort((a,b)=>a-b),size=sizes[sizes.length>>1];
+    /* a wrapped paragraph must not grow past its box */
+    for(const x of g){const own=parseFloat(x.e.style.fontSize);x.e.style.fontSize=(x.e.style.whiteSpace==="nowrap"?size:Math.min(size,own))+"px"}
+  }
 }
 function copy(text){if(text){post({t:"copy",text});toast(tr("copied"),1400)}}
 
@@ -743,7 +761,7 @@ window.app={
     $("#busy").style.display="none";
     if(o.error){clearInline();toast(tr("e_"+o.error),5000);return}
     paintInline(o.items);
-    if(o.warning)toast(tr("fallback")+tr("e_"+o.warning),5000);
+    if(o.warning)toast(o.warning==="quota"?tr("quotaShort"):tr("fallback")+tr("e_"+o.warning),o.warning==="quota"?3500:5000);
     else if(o.items.every((t,i)=>t.trim()===blocks[i].text.trim()))toast(tr("nothing"),5000);
   },
   keyTested(o){
