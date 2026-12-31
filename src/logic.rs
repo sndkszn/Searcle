@@ -473,7 +473,7 @@ pub fn refine_url(current: &str, q: &str) -> Option<String> {
     Some(format!("https://{base}?{}&{param}{}", kept.join("&"), url_encode(q.trim())))
 }
 
-/// The built-in page's rounded corners are drawn inside it: clipping the window itself
+/// Tidies the built-in page: no scrollbar or footer. The page's rounded corners are drawn inside it: clipping the window itself
 /// breaks hardware scrolling.
 pub fn corner_script(theme: &str) -> String {
     let color = match theme {
@@ -490,7 +490,10 @@ pub fn corner_script(theme: &str) -> String {
     };
     const JS: &str = "(()=>{let m=document.getElementById('obv-corners');if(!m){m=document.createElement('div');m.id='obv-corners';\
         document.documentElement.appendChild(m)}m.style.cssText='position:fixed;inset:0;pointer-events:none;\
-        z-index:2147483647;border-radius:18px;box-shadow:0 0 0 24px __COLOR__'})()";
+        z-index:2147483647;border-radius:18px;box-shadow:0 0 0 24px __COLOR__';\
+        let c=document.getElementById('obv-clean');if(!c){c=document.createElement('style');c.id='obv-clean';\
+        c.textContent='*{scrollbar-width:none!important}::-webkit-scrollbar{display:none}#footcnt,#sfooter,footer{display:none!important}';\
+        document.documentElement.appendChild(c)}})()";
     JS.replace("__COLOR__", color)
 }
 

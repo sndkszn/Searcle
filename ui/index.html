@@ -41,7 +41,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .translated #words{display:none}
 .w{position:absolute;pointer-events:auto;border-radius:3px;cursor:text;animation:pop .25s both;background:rgba(128,128,128,.22)}
 .w:hover{background:rgba(128,128,128,.4)}
-.w.sel{background:rgba(128,128,128,.34)}
+.w.sel{background:rgba(128,128,128,.24)}
 @keyframes pop{from{opacity:0}}
 #busy{position:fixed;display:none;width:24px;height:24px;border-radius:50%;border:2px solid rgba(0,0,0,.6);border-top-color:#fff;animation:rot .7s linear infinite;pointer-events:none}
 @keyframes rot{to{transform:rotate(360deg)}}
@@ -162,6 +162,11 @@ button:active{transform:scale(.93);transition-duration:.08s}
 /* the spinner runs only while there is no page yet: under a page it would repaint for nothing */
 #browserBox::after{display:none}
 #browserBox.wait::after{display:block}
+/* tabs sit in one quiet segmented control */
+#panel header{padding:10px 10px 4px}
+.tabs-bg{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--surface);margin-right:auto}
+.tabs-bg .tab{margin:0;padding:6px 14px}
+#searchHead{padding:6px 10px 10px;align-items:center}
 </style>
 </head>
 <body>
@@ -484,7 +489,10 @@ addEventListener("pointerup",()=>{if(mode==="words"){mode="idle";clearInline();i
 function browserRect(){
   /* position without the slide-in animation */
   const p=$("#panel"),b=$("#browserBox");
-  return{x:p.offsetLeft+p.clientLeft+b.offsetLeft,y:p.offsetTop+p.clientTop+b.offsetTop,w:b.offsetWidth,h:b.offsetHeight};
+  /* while the view animates in, it becomes the box's offset parent: add up offsets all the way to the panel */
+  let x=p.offsetLeft+p.clientLeft,y=p.offsetTop+p.clientTop;
+  for(let e=b;e&&e!==p;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}
+  return{x,y,w:b.offsetWidth,h:b.offsetHeight};
 }
 let browsing=false;
 function sync(){clearTimeout(moveTimer);if(tab==="se"&&browsing)moveTimer=setTimeout(()=>post({t:"browser",rect:browserRect()}),50)}
@@ -504,6 +512,7 @@ function closePanel(){tab=null;browsing=false;clearTimeout(moveTimer);post({t:"b
 /* the panel is dragged by its top bar */
 let pdrag=null;
 const head=document.querySelector("header");
+{const seg=el("div","tabs-bg"),tabs=[...head.querySelectorAll(".tab")];tabs[0].before(seg);seg.append(...tabs)}
 head.addEventListener("pointerdown",e=>{
   if(e.button!==0||e.target.closest("button"))return;
   const p=$("#panel");pdrag={dx:e.clientX-p.offsetLeft,dy:e.clientY-p.offsetTop,h:p.offsetHeight};
