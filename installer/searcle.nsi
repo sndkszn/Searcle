@@ -4,7 +4,7 @@
 !include "WinVer.nsh"
 
 !define APP "Searcle"
-!define VER "1.8.2"
+!define VER "1.9.0"
 !define UNKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP}"
 !define WV2 "{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}"
 

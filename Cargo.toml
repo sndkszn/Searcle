@@ -1,6 +1,6 @@
 [package]
 name = "searcle"
-version = "1.8.2"
+version = "1.9.0"
 edition = "2021"
 description = "Circle to Search for Windows"
 

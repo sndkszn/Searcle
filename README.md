@@ -9,7 +9,7 @@ Press a hotkey, circle anything on screen, then search or translate it in a buil
 ## Usage
 - **Alt+Space** freezes the screen (Shift+Space or Ctrl+Shift+Space can be chosen in settings).
 - Circle an area or click a word. Drag across words to select a phrase; Ctrl+click adds a word.
-- **Search** looks up the selected text; if the area has no text, it searches by image (Google Lens, or Yandex if selected or if Google refuses).
+- **Search** looks up the selected text; if the area has no text, it searches by image (Google Lens).
 - **By photo** searches by the image of the area without text recognition.
 - **Translate** draws the translation over the original (press again to revert). The lines button opens a panel where you can edit the text (Enter translates again).
 - Esc closes the panel or overlay. Tray icon: capture, settings, exit.
@@ -18,7 +18,7 @@ Press a hotkey, circle anything on screen, then search or translate it in a buil
 Circling starts an image search right away (can be turned off in settings). The search box adds words to that image. The History tab keeps the last 40 searches on your computer; entries can be deleted.
 
 ## Search engines
-Google, Yandex, Bing, DuckDuckGo, Brave, Startpage, Ecosia, Yahoo, Qwant, Mojeek, Baidu, Perplexity AI, YouTube, Wikipedia, Reddit and GitHub. Photo search uses Google or Yandex; other engines fall back to Google.
+Google, Bing, DuckDuckGo, Brave, Startpage, Ecosia, Yahoo, Qwant, Mojeek, Baidu, Perplexity AI, YouTube, Wikipedia, Reddit and GitHub. Photo search always uses Google.
 
 ## Themes
 Settings (gear) → Theme: 10 monochrome themes, black by default.

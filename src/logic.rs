@@ -248,7 +248,6 @@ pub fn url_encode(s: &str) -> String {
 pub fn search_url(engine: &str, q: &str, lang: &str) -> String {
     let q = url_encode(&q.chars().take(600).collect::<String>());
     match engine {
-        "yandex" => format!("https://yandex.ru/search/?text={q}"),
         "bing" => format!("https://www.bing.com/search?q={q}&setlang={lang}"),
         "duckduckgo" => format!("https://duckduckgo.com/?q={q}"),
         "brave" => format!("https://search.brave.com/search?q={q}"),
@@ -474,13 +473,11 @@ pub fn refine_url(current: &str, q: &str) -> Option<String> {
     let query = query.split('#').next()?;
     let (host, path) = base.split_once('/')?;
     let has = |key: &str| query.split('&').any(|p| p.starts_with(key));
-    let (param, ok) = if (host.starts_with("www.google.") || host.starts_with("google.")) && path == "search" {
-        ("q=", has("vsrid=") || has("lns_mode=") || query.split('&').any(|p| p == "udm=26"))
-    } else if (host.starts_with("yandex.") || host.starts_with("ya.")) && path.starts_with("images/search") {
-        ("text=", has("cbir_id=") || has("url="))
-    } else {
+    if !(host.starts_with("www.google.") || host.starts_with("google.")) || path != "search" {
         return None;
-    };
+    }
+    let param = "q=";
+    let ok = has("vsrid=") || has("lns_mode=") || query.split('&').any(|p| p == "udm=26");
     if !ok || q.trim().is_empty() {
         return None;
     }
@@ -604,7 +601,7 @@ mod tests {
     #[test]
     fn every_engine_has_its_own_address() {
         let ids = [
-            "google", "yandex", "bing", "duckduckgo", "brave", "startpage", "ecosia", "yahoo",
+            "google", "bing", "duckduckgo", "brave", "startpage", "ecosia", "yahoo",
             "qwant", "mojeek", "baidu", "perplexity", "youtube", "wikipedia", "reddit", "github",
         ];
         let urls: std::collections::HashSet<String> = ids.iter().map(|id| search_url(id, "a b", "en")).collect();
@@ -616,8 +613,6 @@ mod tests {
     fn refines_image_results() {
         let g = refine_url("https://www.google.com/search?vsrid=abc&udm=26&q=old", "red bag").unwrap();
         assert_eq!(g, "https://www.google.com/search?vsrid=abc&udm=26&q=red%20bag");
-        let y = refine_url("https://yandex.ru/images/search?rpt=imageview&url=x", "a").unwrap();
-        assert!(y.ends_with("&url=x&text=a"));
         assert!(refine_url("https://www.google.com/search?q=cats", "a").is_none());
         assert!(refine_url("https://evil.example/search?vsrid=1", "a").is_none());
     }

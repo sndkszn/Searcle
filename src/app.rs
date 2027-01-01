@@ -35,8 +35,8 @@ struct Frame {
     shot: Option<Arc<win::Shot>>,
     /// The image for search by picture (base64 PNG).
     image: String,
-    /// Waiting for the search page to load; true means Yandex.
-    upload: Option<bool>,
+    /// The picture is waiting for the upload page to load.
+    upload: bool,
 }
 
 fn data_dir(var: &str) -> PathBuf {
@@ -124,7 +124,6 @@ fn respond(mime: &str, body: Vec<u8>) -> Response<Cow<'static, [u8]>> {
 }
 
 const UPLOAD_GOOGLE: &str = include_str!("../ui/upload_google.js");
-const UPLOAD_YANDEX: &str = include_str!("../ui/upload_yandex.js");
 
 /// The image is sent from the search engine's own page: it rejects requests from other origins (403).
 /// Custom arguments replace wry's defaults, so the first repeats them.
@@ -133,13 +132,7 @@ const BROWSER_ARGS: &str = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreen
 /// Optional cursor fix: no DirectComposition, so the GPU keeps pages off a separate overlay plane.
 const CURSOR_FIX_ARG: &str = " --disable-direct-composition";
 
-fn upload_start(yandex: bool) -> String {
-    if yandex {
-        "https://yandex.ru/robots.txt".into()
-    } else {
-        "https://www.google.com/robots.txt".into()
-    }
-}
+const UPLOAD_PAGE: &str = "https://www.google.com/robots.txt";
 
 /// While the image uploads, the page sits beyond the window edge: it counts as visible
 /// and can finish its layout without the user seeing it.
@@ -167,6 +160,9 @@ pub fn run() {
 
     migrate();
     let mut settings = load_settings();
+    if settings.engine == "yandex" {
+        settings.engine = "google".into();
+    }
     let event_loop = EventLoopBuilder::<Msg>::with_user_event().build();
     let proxy = event_loop.create_proxy();
 
@@ -459,10 +455,9 @@ pub fn run() {
                     let _ = ui.evaluate_script("window.app&&app.pageShown()");
                 }
                 if url.contains("/robots.txt") {
-                    let job = frame.lock().ok().and_then(|mut f| f.upload.take().map(|y| (y, f.image.clone())));
-                    if let (Some((yandex, png)), Some(b)) = (job, &browser) {
-                        let script = if yandex { UPLOAD_YANDEX } else { UPLOAD_GOOGLE };
-                        let _ = b.evaluate_script(&script.replace("__PNG__", &png));
+                    let job = frame.lock().ok().and_then(|mut f| std::mem::take(&mut f.upload).then(|| f.image.clone()));
+                    if let (Some(png), Some(b)) = (job, &browser) {
+                        let _ = b.evaluate_script(&UPLOAD_GOOGLE.replace("__PNG__", &png));
                     }
                 } else if uploading && url.starts_with("https://") && !url.contains("/v3/upload") {
                     // The /v3/upload address stays only on the rejection page, so it is not shown.
@@ -483,19 +478,10 @@ pub fn run() {
                 }
             }
             Event::UserEvent(Msg::LensRejected) => {
-                let have = frame.lock().ok().is_some_and(|mut f| {
-                    let have = !f.image.is_empty();
-                    if have {
-                        f.upload = Some(true);
-                    }
-                    have
-                });
-                if have {
-                    start_upload!();
-                    if let Some(b) = &browser {
-                        let _ = b.load_url(&upload_start(true));
-                        let _ = ui.evaluate_script("window.app&&app.lensFallback()");
-                    }
+                // Show Google's own refusal and say what happened; no other service gets the picture.
+                if uploading {
+                    reveal!();
+                    let _ = ui.evaluate_script("window.app&&app.lensRejected()");
                 }
             }
             Event::UserEvent(Msg::Reveal(n)) => {
@@ -667,14 +653,13 @@ pub fn run() {
                             if let Ok(bytes) = base64::engine::general_purpose::STANDARD.decode(&png) {
                                 let id = remember(&mut history, "image", "", &engine, thumb);
                                 let _ = std::fs::write(image_path(id), bytes);
-                                let yandex = engine == "yandex";
                                 if let Ok(mut f) = frame.lock() {
                                     f.image = png;
-                                    f.upload = Some(yandex);
+                                    f.upload = true;
                                 }
                                 refine = None;
                                 start_upload!();
-                                show_browser!(Some(upload_start(yandex)), r);
+                                show_browser!(Some(UPLOAD_PAGE.to_string()), r);
                             }
                         }
                     }
@@ -685,14 +670,13 @@ pub fn run() {
                         let found = history.iter().find(|e| e.id == id).cloned();
                         if let (Some(e), Some(r)) = (found, rect_of(&m["rect"])) {
                             if let Ok(bytes) = std::fs::read(image_path(e.id)) {
-                                let yandex = e.engine == "yandex";
                                 if let Ok(mut f) = frame.lock() {
                                     f.image = base64::engine::general_purpose::STANDARD.encode(bytes);
-                                    f.upload = Some(yandex);
+                                    f.upload = true;
                                 }
                                 refine = (!e.q.is_empty()).then_some(e.q);
                                 start_upload!();
-                                show_browser!(Some(upload_start(yandex)), r);
+                                show_browser!(Some(UPLOAD_PAGE.to_string()), r);
                             }
                         }
                     }
