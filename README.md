@@ -18,7 +18,7 @@ Press a hotkey, circle anything on screen, then search or translate it in a buil
 Circling starts an image search right away (can be turned off in settings). The search box adds words to that image. The History tab keeps the last 40 searches on your computer; entries can be deleted.
 
 ## Search engines
-Google, Yandex, Bing, DuckDuckGo, Brave, Startpage, Ecosia, Yahoo, Qwant, Mojeek, Baidu, Perplexity AI, YouTube, Wikipedia, Reddit and GitHub. Photo search uses Google or Yandex.
+Google, Yandex, Bing, DuckDuckGo, Brave, Startpage, Ecosia, Yahoo, Qwant, Mojeek, Baidu, Perplexity AI, YouTube, Wikipedia, Reddit and GitHub. Photo search uses Google or Yandex; other engines fall back to Yandex.
 
 ## Themes
 Settings (gear) → Theme: 10 monochrome themes, black by default.

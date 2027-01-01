@@ -660,7 +660,7 @@ pub fn run() {
                         let crop = rect_of(&m["crop"]).and_then(|r| {
                             let s = frame.lock().ok()?.shot.clone()?;
                             let r = logic::clamp_rect(r, s.w, s.h)?;
-                            Some((win::png_b64(&s.bgra, s.w, r, 1200.0)?, win::png_b64(&s.bgra, s.w, r, 96.0)?))
+                            Some((win::png_b64(&s.bgra, s.w, r, 1600.0)?, win::png_b64(&s.bgra, s.w, r, 96.0)?))
                         });
                         if let (Some((png, thumb)), Some(r)) = (crop, rect_of(&m["rect"])) {
                             let engine = m["engine"].as_str().unwrap_or("google").to_string();

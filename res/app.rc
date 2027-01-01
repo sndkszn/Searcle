@@ -13,8 +13,8 @@ BEGIN
     BEGIN
       VALUE "FileDescription", "Searcle - circle to search"
       VALUE "ProductName", "Searcle"
-      VALUE "FileVersion", "1.8.0"
-      VALUE "ProductVersion", "1.8.0"
+      VALUE "FileVersion", "1.8.1"
+      VALUE "ProductVersion", "1.8.1"
     END
   END
   BLOCK "VarFileInfo"
