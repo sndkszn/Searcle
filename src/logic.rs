@@ -251,6 +251,21 @@ pub fn search_url(engine: &str, q: &str, lang: &str) -> String {
         "yandex" => format!("https://yandex.ru/search/?text={q}"),
         "bing" => format!("https://www.bing.com/search?q={q}&setlang={lang}"),
         "duckduckgo" => format!("https://duckduckgo.com/?q={q}"),
+        "brave" => format!("https://search.brave.com/search?q={q}"),
+        "startpage" => format!("https://www.startpage.com/do/search?query={q}"),
+        "ecosia" => format!("https://www.ecosia.org/search?q={q}"),
+        "yahoo" => format!("https://search.yahoo.com/search?p={q}"),
+        "qwant" => format!("https://www.qwant.com/?q={q}"),
+        "mojeek" => format!("https://www.mojeek.com/search?q={q}"),
+        "baidu" => format!("https://www.baidu.com/s?wd={q}"),
+        "perplexity" => format!("https://www.perplexity.ai/search?q={q}"),
+        "youtube" => format!("https://www.youtube.com/results?search_query={q}"),
+        "wikipedia" => {
+            let wiki = if lang == "ru" { "ru" } else { "en" };
+            format!("https://{wiki}.wikipedia.org/w/index.php?search={q}")
+        }
+        "reddit" => format!("https://www.reddit.com/search/?q={q}"),
+        "github" => format!("https://github.com/search?type=repositories&q={q}"),
         _ => format!("https://www.google.com/search?q={q}&hl={lang}"),
     }
 }
@@ -584,6 +599,17 @@ mod tests {
         let g = json!({"candidates":[{"content":{"parts":[{"text":"{\"items\":[\"а\",\"б\"]}"}]}}]});
         assert_eq!(parse_gemini_blocks(&g, 2).unwrap().len(), 2);
         assert!(parse_gemini_blocks(&g, 3).is_none());
+    }
+
+    #[test]
+    fn every_engine_has_its_own_address() {
+        let ids = [
+            "google", "yandex", "bing", "duckduckgo", "brave", "startpage", "ecosia", "yahoo",
+            "qwant", "mojeek", "baidu", "perplexity", "youtube", "wikipedia", "reddit", "github",
+        ];
+        let urls: std::collections::HashSet<String> = ids.iter().map(|id| search_url(id, "a b", "en")).collect();
+        assert_eq!(urls.len(), ids.len());
+        assert!(urls.iter().all(|u| u.starts_with("https://") && !u.contains(' ')));
     }
 
     #[test]
